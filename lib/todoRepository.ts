@@ -51,6 +51,10 @@ export function deleteTodo(todos: Todo[], id: string): Todo[] {
   return todos.filter((todo) => todo.id !== id);
 }
 
+export function deleteCompletedTodos(todos: Todo[]): Todo[] {
+  return todos.filter((todo) => !todo.completed);
+}
+
 export function completeTodo(todos: Todo[], id: string, now: Date): Todo[] {
   return todos.map((todo) =>
     todo.id === id

@@ -15,6 +15,7 @@ export default function HomePage() {
     removeTodo,
     completeTodo,
     uncompleteTodo,
+    clearCompleted,
   } = useTodos(settings.resetTime, settingsLoaded);
 
   if (!settingsLoaded || !todosLoaded) {
@@ -52,6 +53,8 @@ export default function HomePage() {
         emptyMessage="完了済みのTODOはありません"
         collapsible
         defaultCollapsed
+        clearAllLabel="完了済みをすべて削除"
+        onClearAll={clearCompleted}
         onComplete={completeTodo}
         onUncomplete={uncompleteTodo}
         onDelete={removeTodo}

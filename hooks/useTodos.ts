@@ -68,6 +68,10 @@ export function useTodos(resetTime: string, settingsLoaded: boolean) {
     setTodos((prev) => todoRepository.uncompleteTodo(prev, id, new Date()));
   }, []);
 
+  const clearCompleted = useCallback(() => {
+    setTodos((prev) => todoRepository.deleteCompletedTodos(prev));
+  }, []);
+
   return {
     todos,
     isLoaded,
@@ -76,5 +80,6 @@ export function useTodos(resetTime: string, settingsLoaded: boolean) {
     removeTodo,
     completeTodo,
     uncompleteTodo,
+    clearCompleted,
   };
 }
