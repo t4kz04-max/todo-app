@@ -22,9 +22,10 @@ export default function HomePage() {
     return <p className="text-sm text-gray-400">読み込み中...</p>;
   }
 
-  const dailyTodos = todos.filter((todo) => todo.type === "daily");
+  const dailyTodos = todos.filter((todo) => todo.type === "daily" && !todo.completed);
   const onceTodos = todos.filter((todo) => todo.type === "once" && !todo.completed);
   const completedTodos = todos.filter((todo) => todo.completed);
+  const hasCompletedOnceTodos = completedTodos.some((todo) => todo.type === "once");
 
   return (
     <div>
@@ -55,6 +56,7 @@ export default function HomePage() {
         defaultCollapsed
         clearAllLabel="完了済みをすべて削除"
         onClearAll={clearCompleted}
+        showClearAll={hasCompletedOnceTodos}
         onComplete={completeTodo}
         onUncomplete={uncompleteTodo}
         onDelete={removeTodo}

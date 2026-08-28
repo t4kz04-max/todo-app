@@ -102,4 +102,23 @@ describe("applyDailyReset", () => {
     const result = applyDailyReset([incomplete], new Date(2026, 7, 27, 4, 0), "04:00");
     expect(result[0]).toEqual(incomplete);
   });
+
+  it("8/29 23:00に完了 → 8/30 03:00確認では未完了に戻さない(resetTime=04:00)", () => {
+    const todo: Todo = {
+      ...dailyCompleted,
+      lastCompletedAt: new Date(2026, 7, 29, 23, 0).toISOString(),
+    };
+    const result = applyDailyReset([todo], new Date(2026, 7, 30, 3, 0), "04:00");
+    expect(result[0].completed).toBe(true);
+  });
+
+  it("8/29 23:00に完了 → 8/30 05:00確認では未完了に戻す(resetTime=04:00)", () => {
+    const todo: Todo = {
+      ...dailyCompleted,
+      lastCompletedAt: new Date(2026, 7, 29, 23, 0).toISOString(),
+    };
+    const result = applyDailyReset([todo], new Date(2026, 7, 30, 5, 0), "04:00");
+    expect(result[0].completed).toBe(false);
+    expect(result[0].lastCompletedAt).toBeNull();
+  });
 });

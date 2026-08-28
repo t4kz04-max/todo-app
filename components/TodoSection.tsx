@@ -12,6 +12,7 @@ interface TodoSectionProps {
   defaultCollapsed?: boolean;
   clearAllLabel?: string;
   onClearAll?: () => void;
+  showClearAll?: boolean;
   onComplete: (id: string) => void;
   onUncomplete: (id: string) => void;
   onDelete: (id: string) => void;
@@ -26,12 +27,16 @@ export default function TodoSection({
   defaultCollapsed = false,
   clearAllLabel,
   onClearAll,
+  showClearAll,
   onComplete,
   onUncomplete,
   onDelete,
   onEdit,
 }: TodoSectionProps) {
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
+  // showClearAllが未指定の場合は従来通りtodos件数で判定する(呼び出し側が
+  // 一括削除の対象を絞り込みたい場合は明示的に渡す)。
+  const shouldShowClearAll = showClearAll ?? todos.length > 0;
 
   return (
     <section className="mb-6">
@@ -40,7 +45,7 @@ export default function TodoSection({
           {title} ({todos.length})
         </h2>
         <div className="flex items-center gap-3">
-          {onClearAll && todos.length > 0 && (
+          {onClearAll && shouldShowClearAll && (
             <button
               type="button"
               onClick={onClearAll}

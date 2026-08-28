@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   completeTodo,
   createTodo,
-  deleteCompletedTodos,
+  deleteCompletedOnceTodos,
   uncompleteTodo,
 } from "./todoRepository";
 import { applyDailyReset } from "./resetLogic";
@@ -53,9 +53,9 @@ describe("uncompleteTodo", () => {
   });
 });
 
-describe("deleteCompletedTodos", () => {
-  it("完了済みの日替わり/通常TODOのみを削除し、未完了は両方残す", () => {
-    const todos: Todo[] = [
+describe("deleteCompletedOnceTodos", () => {
+  function buildMatrix(): Todo[] {
+    return [
       {
         id: "daily-incomplete",
         title: "未完了の日替わりTODO",
@@ -93,22 +93,59 @@ describe("deleteCompletedTodos", () => {
         lastCompletedAt: null,
       },
     ];
+  }
 
-    const result = deleteCompletedTodos(todos);
+  it("完了済みの通常TODOのみを削除し、完了済みの日替わりTODOと未完了はすべて残す", () => {
+    const result = deleteCompletedOnceTodos(buildMatrix());
 
-    expect(result.map((t) => t.id)).toEqual(["daily-incomplete", "once-incomplete"]);
-    expect(result.some((t) => t.id === "daily-completed")).toBe(false);
+    expect(result.map((t) => t.id)).toEqual([
+      "daily-incomplete",
+      "once-incomplete",
+      "daily-completed",
+    ]);
     expect(result.some((t) => t.id === "once-completed")).toBe(false);
   });
 
-  it("完了済みが1件もない場合は何も削除しない", () => {
-    const todos = createTodo([], "未完了TODO", "once", NOW);
-    expect(deleteCompletedTodos(todos)).toEqual(todos);
+  it("完了済みの日替わりTODOはデータごと保持される(値も変化しない)", () => {
+    const matrix = buildMatrix();
+    const result = deleteCompletedOnceTodos(matrix);
+    const dailyCompleted = result.find((t) => t.id === "daily-completed");
+    expect(dailyCompleted).toEqual(matrix.find((t) => t.id === "daily-completed"));
   });
 
-  it("すべて完了済みの場合は空配列になる", () => {
+  it("削除対象の通常TODOが1件もない場合は何も削除しない", () => {
+    const todos = createTodo([], "未完了TODO", "once", NOW);
+    expect(deleteCompletedOnceTodos(todos)).toEqual(todos);
+  });
+
+  it("完了済みの日替わりTODOしかない場合は何も削除しない", () => {
+    const todos = createTodo([], "日替わりTODO", "daily", NOW);
+    const completed = completeTodo(todos, todos[0].id, NOW);
+    expect(deleteCompletedOnceTodos(completed)).toEqual(completed);
+  });
+
+  it("すべて完了済みの通常TODOの場合は空配列になる", () => {
     const todos = createTodo([], "TODO", "once", NOW);
     const completed = completeTodo(todos, todos[0].id, NOW);
-    expect(deleteCompletedTodos(completed)).toEqual([]);
+    expect(deleteCompletedOnceTodos(completed)).toEqual([]);
+  });
+});
+
+describe("一括削除後の日替わりTODO再利用フロー", () => {
+  it("完了済み日替わりTODOは一括削除で消えず、翌日リセット時刻を跨ぐと再び未完了になる", () => {
+    const created = createTodo([], "筋トレ", "daily", new Date(2026, 7, 29, 10, 0));
+    const completed = completeTodo(created, created[0].id, new Date(2026, 7, 29, 10, 0));
+
+    // 「完了済みをすべて削除」を実行しても、完了済み日替わりTODOは残る。
+    const afterClear = deleteCompletedOnceTodos(completed);
+    expect(afterClear).toHaveLength(1);
+    expect(afterClear[0].completed).toBe(true);
+    expect(afterClear[0].title).toBe("筋トレ");
+
+    // 翌日のリセット時刻(04:00)を跨ぐと、削除されずに残っていたTODOが未完了に戻る。
+    const afterReset = applyDailyReset(afterClear, new Date(2026, 7, 30, 4, 0), "04:00");
+    expect(afterReset[0].completed).toBe(false);
+    expect(afterReset[0].lastCompletedAt).toBeNull();
+    expect(afterReset[0].id).toBe(created[0].id);
   });
 });

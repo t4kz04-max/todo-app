@@ -51,8 +51,10 @@ export function deleteTodo(todos: Todo[], id: string): Todo[] {
   return todos.filter((todo) => todo.id !== id);
 }
 
-export function deleteCompletedTodos(todos: Todo[]): Todo[] {
-  return todos.filter((todo) => !todo.completed);
+// 日替わりTODOは「毎日使うテンプレート」のようなデータのため、完了済みでも
+// 一括削除の対象にはしない。削除してよいのは完了済みの通常TODOのみ。
+export function deleteCompletedOnceTodos(todos: Todo[]): Todo[] {
+  return todos.filter((todo) => !(todo.type === "once" && todo.completed));
 }
 
 export function completeTodo(todos: Todo[], id: string, now: Date): Todo[] {

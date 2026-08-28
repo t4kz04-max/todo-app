@@ -69,7 +69,7 @@ export function useTodos(resetTime: string, settingsLoaded: boolean) {
   }, []);
 
   const clearCompleted = useCallback(() => {
-    setTodos((prev) => todoRepository.deleteCompletedTodos(prev));
+    setTodos((prev) => todoRepository.deleteCompletedOnceTodos(prev));
   }, []);
 
   return {
