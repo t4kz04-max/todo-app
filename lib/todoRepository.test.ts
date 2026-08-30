@@ -64,6 +64,7 @@ describe("deleteCompletedOnceTodos", () => {
         createdAt: NOW.toISOString(),
         updatedAt: NOW.toISOString(),
         lastCompletedAt: null,
+        order: 0,
       },
       {
         id: "once-incomplete",
@@ -73,6 +74,7 @@ describe("deleteCompletedOnceTodos", () => {
         createdAt: NOW.toISOString(),
         updatedAt: NOW.toISOString(),
         lastCompletedAt: null,
+        order: 0,
       },
       {
         id: "daily-completed",
@@ -82,6 +84,7 @@ describe("deleteCompletedOnceTodos", () => {
         createdAt: NOW.toISOString(),
         updatedAt: NOW.toISOString(),
         lastCompletedAt: NOW.toISOString(),
+        order: 1,
       },
       {
         id: "once-completed",
@@ -91,6 +94,7 @@ describe("deleteCompletedOnceTodos", () => {
         createdAt: NOW.toISOString(),
         updatedAt: NOW.toISOString(),
         lastCompletedAt: null,
+        order: 1,
       },
     ];
   }

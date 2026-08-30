@@ -77,6 +77,7 @@ describe("applyDailyReset", () => {
     createdAt: "2026-08-01T00:00:00.000Z",
     updatedAt: "2026-08-26T10:00:00.000Z",
     lastCompletedAt: new Date(2026, 7, 26, 10, 0).toISOString(),
+    order: 0,
   };
 
   it("リセット時刻を跨いでいなければ完了状態を維持する", () => {

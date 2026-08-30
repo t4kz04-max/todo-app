@@ -16,14 +16,20 @@ export default function HomePage() {
     completeTodo,
     uncompleteTodo,
     clearCompleted,
+    reorderTodos,
   } = useTodos(settings.resetTime, settingsLoaded);
 
   if (!settingsLoaded || !todosLoaded) {
     return <p className="text-sm text-gray-400">読み込み中...</p>;
   }
 
-  const dailyTodos = todos.filter((todo) => todo.type === "daily" && !todo.completed);
-  const onceTodos = todos.filter((todo) => todo.type === "once" && !todo.completed);
+  const byOrder = (a: { order: number }, b: { order: number }) => a.order - b.order;
+  const dailyTodos = todos
+    .filter((todo) => todo.type === "daily" && !todo.completed)
+    .sort(byOrder);
+  const onceTodos = todos
+    .filter((todo) => todo.type === "once" && !todo.completed)
+    .sort(byOrder);
   const completedTodos = todos.filter((todo) => todo.completed);
   const hasCompletedOnceTodos = completedTodos.some((todo) => todo.type === "once");
 
@@ -34,6 +40,8 @@ export default function HomePage() {
         title="日替わりTODO"
         todos={dailyTodos}
         emptyMessage="日替わりTODOはまだありません"
+        reorderable
+        onReorder={reorderTodos}
         onComplete={completeTodo}
         onUncomplete={uncompleteTodo}
         onDelete={removeTodo}
@@ -43,6 +51,8 @@ export default function HomePage() {
         title="通常TODO"
         todos={onceTodos}
         emptyMessage="通常TODOはまだありません"
+        reorderable
+        onReorder={reorderTodos}
         onComplete={completeTodo}
         onUncomplete={uncompleteTodo}
         onDelete={removeTodo}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Todo, TodoType } from "@/lib/types";
 
 interface TodoItemProps {
@@ -9,6 +9,8 @@ interface TodoItemProps {
   onUncomplete: (id: string) => void;
   onDelete: (id: string) => void;
   onEdit: (id: string, title: string, type: TodoType) => void;
+  /** 並び替え可能なセクションでのみ渡される、ドラッグ用のつまみ */
+  dragHandle?: ReactNode;
 }
 
 export default function TodoItem({
@@ -17,6 +19,7 @@ export default function TodoItem({
   onUncomplete,
   onDelete,
   onEdit,
+  dragHandle,
 }: TodoItemProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draftTitle, setDraftTitle] = useState(todo.title);
@@ -36,7 +39,10 @@ export default function TodoItem({
 
   if (isEditing) {
     return (
-      <li className="flex flex-col gap-2 rounded border border-gray-300 bg-white p-2">
+      <li
+        data-todo-id={todo.id}
+        className="flex flex-col gap-2 rounded border border-gray-300 bg-white p-2"
+      >
         <input
           type="text"
           value={draftTitle}
@@ -85,7 +91,11 @@ export default function TodoItem({
   }
 
   return (
-    <li className="flex items-center justify-between gap-2 rounded border border-gray-200 bg-white p-2">
+    <li
+      data-todo-id={todo.id}
+      className="flex items-center gap-2 rounded border border-gray-200 bg-white p-2"
+    >
+      {dragHandle}
       <label className="flex min-w-0 flex-1 items-center gap-2">
         <input
           type="checkbox"

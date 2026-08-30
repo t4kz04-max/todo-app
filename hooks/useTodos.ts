@@ -24,7 +24,8 @@ export function useTodos(resetTime: string, settingsLoaded: boolean) {
   useEffect(() => {
     if (!settingsLoaded || isLoaded) return;
     const stored = readFromStorage<Todo[]>(TODOS_STORAGE_KEY, []);
-    setTodos(applyDailyReset(stored, new Date(), resetTimeRef.current));
+    const withOrder = todoRepository.ensureOrder(stored);
+    setTodos(applyDailyReset(withOrder, new Date(), resetTimeRef.current));
     setIsLoaded(true);
   }, [settingsLoaded, isLoaded]);
 
@@ -72,6 +73,10 @@ export function useTodos(resetTime: string, settingsLoaded: boolean) {
     setTodos((prev) => todoRepository.deleteCompletedOnceTodos(prev));
   }, []);
 
+  const reorderTodos = useCallback((orderedIds: string[]) => {
+    setTodos((prev) => todoRepository.reorderTodos(prev, orderedIds));
+  }, []);
+
   return {
     todos,
     isLoaded,
@@ -81,5 +86,6 @@ export function useTodos(resetTime: string, settingsLoaded: boolean) {
     completeTodo,
     uncompleteTodo,
     clearCompleted,
+    reorderTodos,
   };
 }
